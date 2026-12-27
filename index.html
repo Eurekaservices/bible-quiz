@@ -922,6 +922,141 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("Bible Quiz Supabase client initialized.");
+</script>  
+    <style>
+#multiplayerApp {
+    max-width: 650px;
+    margin: 30px auto;
+    padding: 25px;
+    font-family: Arial, sans-serif;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px #0002;
+}
+#multiplayerApp input,
+#multiplayerApp select,
+#multiplayerApp button {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    box-sizing: border-box;
+}
+#multiplayerApp button {
+    background: #176b45;
+    color: white;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+#hostMessage {
+    margin-top: 15px;
+    font-weight: bold;
+}
+#gamePin {
+    font-size: 36px;
+    font-weight: bold;
+    letter-spacing: 6px;
+    text-align: center;
+    color: #176b45;
+}
+</style>
+
+<div id="multiplayerApp">
+    <h1>Bible Quiz — Host Portal</h1>
+
+    <section id="hostLogin">
+        <h2>Host Login</h2>
+        <input id="hostEmail" type="email" placeholder="Host email">
+        <input id="hostPassword" type="password" placeholder="Password">
+        <button onclick="hostLoginNow()">Log In</button>
+    </section>
+
+    <section id="hostDashboard" hidden>
+        <h2>Create a Quiz</h2>
+
+        <input id="quizTitle" value="Bible Quiz" placeholder="Quiz title">
+
+        <label>Number of questions</label>
+        <input id="questionLimit" type="number" min="1" max="20" value="20">
+
+        <label>Time per question (seconds)</label>
+        <input id="questionDuration" type="number" min="5" max="300" value="30">
+
+        <label>Difficulty</label>
+        <select id="quizDifficulty">
+            <option>Mixed</option>
+            <option>Simple</option>
+            <option>Easy</option>
+            <option>Intermediate</option>
+            <option>Hard</option>
+            <option>Very Hard</option>
+        </select>
+
+        <button onclick="createQuizNow()">Create Game</button>
+
+        <div id="createdGame" hidden>
+            <h2>Game Created!</h2>
+            <p>Share this PIN with participants:</p>
+            <div id="gamePin"></div>
+        </div>
+
+        <button onclick="hostLogoutNow()">Log Out</button>
+    </section>
+
+    <p id="hostMessage"></p>
+</div>
+
+<script>
+async function hostLoginNow() {
+    const email = document.getElementById("hostEmail").value.trim();
+    const password = document.getElementById("hostPassword").value;
+    const message = document.getElementById("hostMessage");
+
+    message.textContent = "Logging in...";
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    document.getElementById("hostLogin").hidden = true;
+    document.getElementById("hostDashboard").hidden = false;
+    message.textContent = "Host login successful.";
+}
+
+async function createQuizNow() {
+    const message = document.getElementById("hostMessage");
+    message.textContent = "Creating your game...";
+
+    const { data, error } = await supabaseClient.rpc("create_quiz_game", {
+        p_title: document.getElementById("quizTitle").value.trim(),
+        p_question_limit: Number(document.getElementById("questionLimit").value),
+        p_question_duration: Number(document.getElementById("questionDuration").value),
+        p_difficulty: document.getElementById("quizDifficulty").value
+    });
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    document.getElementById("gamePin").textContent = data.pin;
+    document.getElementById("createdGame").hidden = false;
+    message.textContent = "Your game is ready.";
+}
+
+async function hostLogoutNow() {
+    await supabaseClient.auth.signOut();
+    document.getElementById("hostDashboard").hidden = true;
+    document.getElementById("hostLogin").hidden = false;
+    document.getElementById("createdGame").hidden = true;
+    document.getElementById("hostMessage").textContent = "You have logged out.";
+}
 </script>
 </body>
 </html>
