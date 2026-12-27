@@ -1058,5 +1058,34 @@ async function hostLogoutNow() {
     document.getElementById("hostMessage").textContent = "You have logged out.";
 }
 </script>
+    <section id="joinQuiz" style="max-width:500px;margin:30px auto;padding:25px;border:1px solid #ddd;border-radius:12px;">
+  <h2>Join a Bible Quiz</h2>
+  <input id="joinPin" type="text" maxlength="6" placeholder="Enter 6-digit Game PIN" style="width:100%;padding:12px;margin:8px 0;">
+  <input id="displayName" type="text" maxlength="30" placeholder="Enter your name" style="width:100%;padding:12px;margin:8px 0;">
+  <button onclick="joinQuizNow()" style="width:100%;padding:12px;">Join Quiz</button>
+  <p id="joinMessage"></p>
+</section>
+
+<script>
+async function joinQuizNow() {
+  const pin = document.getElementById("joinPin").value.trim();
+  const name = document.getElementById("displayName").value.trim();
+  const message = document.getElementById("joinMessage");
+
+  message.textContent = "Joining quiz...";
+
+  const { data, error } = await supabaseClient.rpc("join_quiz", {
+    p_pin: pin,
+    p_display_name: name
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = "You have joined successfully, " + data.display_name + "!";
+}
+</script>
 </body>
 </html>
