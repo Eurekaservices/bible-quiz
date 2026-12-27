@@ -909,6 +909,19 @@ function restartQuiz() {
     showScreen("startScreen");
 }
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<script>
+const SUPABASE_URL = "https://owvsurbhamxpkvgjklkh.supabase.co";
+
+const SUPABASE_ANON_KEY = "sb_publishable_AfPbNGNaNyVwy3aOVIFSTA_uUuMi74J";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+console.log("Bible Quiz Supabase client initialized.");
+</script>
 </body>
 </html>
